@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Save } from "lucide-react";
 
@@ -12,20 +11,48 @@ import {
 } from "../../../@/components/ui/dialog";
 
 import { Button } from "../../../@/components/ui/button";
+import { useAddNotes } from "./notes.queries";
+import { notesSchema } from "./notes.schema";
+import { handleApiError } from "@/api/handleApiError";
+import { GENERIC_MESSAGE } from "@/constants/generic.constant";
+import { toast } from "sonner";
 
-const NotesInput = () => {
+
+type NotesInputProps = {
+  topicId: string;
+};
+
+
+const NotesInput = ({topicId} : NotesInputProps) => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
-  const handleSaveNote = () => {
+  const addNotes = useAddNotes();
+
+  const handleSaveNote = async () => {
+    
     const notePayload = {
       title,
       description,
+      topic_id : topicId
     };
+    const result = notesSchema.safeParse(notePayload);
+    if (!result.success) {
+      console.log(result,topicId)
+      toast.error("Please enter valid note details.");
+      return;
+    }
 
     console.log("NOTE PAYLOAD:", notePayload);
 
-    // Connect your create note API here.
+    try {
+      await addNotes.mutateAsync(result.data);
+      toast.success(GENERIC_MESSAGE.NOTES_ADDED_SUCCESS);
+      setDescription("");
+      setTitle("");
+    } catch (error) {
+      toast.error(handleApiError(error, GENERIC_MESSAGE.NOTES_ADDED_FAILED));
+    }
   };
 
   return (
@@ -49,14 +76,12 @@ const NotesInput = () => {
           className="w-full border-b border-white/10 bg-transparent py-3 text-2xl font-semibold text-slate-100 outline-none placeholder:text-slate-600 focus:border-blue-500"
         />
         <div className="space-y-2">
-          <p className="text-sm font-medium text-slate-300">
-            Description
-          </p>
+          <p className="text-sm font-medium text-slate-300">Description</p>
 
           <NotesEditor
             content={description}
             onChange={setDescription}
-            placeholder="Write a short description..."
+            placeholder="Write description..."
           />
         </div>
 

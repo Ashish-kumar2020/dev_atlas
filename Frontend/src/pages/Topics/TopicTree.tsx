@@ -1,4 +1,6 @@
+
 import { useState } from "react";
+
 import {
   ChevronDown,
   ChevronRight,
@@ -9,9 +11,13 @@ import {
 
 import type { TOPIC } from "./topic.types";
 
-import { Dialog, DialogTrigger } from "../../../@/components/ui/dialog";
 import AddTopic from "./AddTopic";
-import NotesInput from "../Notes/NotesInput";
+import TopicNotes from "./TopicNotes";
+
+import {
+  Dialog,
+  DialogTrigger,
+} from "../../../@/components/ui/dialog";
 
 type TopicTreeProps = {
   topics: TOPIC[];
@@ -32,7 +38,9 @@ const TopicTree = ({
 
   const toggleTopic = (id: string) => {
     setCollapsedTopics((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id],
     );
   };
 
@@ -49,6 +57,7 @@ const TopicTree = ({
 
         return (
           <div key={topic.id}>
+            {/* Topic row */}
             <div className="group flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[#111c2b]">
               <button
                 type="button"
@@ -80,25 +89,21 @@ const TopicTree = ({
                 </div>
               </button>
 
+              {/* Topic actions */}
               <div className="flex items-center gap-1">
                 <Dialog>
                   <DialogTrigger
                     render={
                       <button
                         type="button"
-                        title="View notes"
+                        title="Add note"
                         className="rounded-md p-1.5 text-slate-500 hover:bg-blue-500/10 hover:text-blue-400"
                       >
                         <FileText className="size-3.5" />
                       </button>
                     }
                   />
-
-                  <NotesInput/>
                 </Dialog>
-
-
-               
 
                 <Dialog>
                   <DialogTrigger
@@ -113,11 +118,20 @@ const TopicTree = ({
                     }
                   />
 
-                  <AddTopic subjectId={subjectId} parentTopicId={topic.id} />
+                  <AddTopic
+                    subjectId={subjectId}
+                    parentTopicId={topic.id}
+                  />
                 </Dialog>
               </div>
             </div>
 
+            {/* Notes directly below the topic */}
+            {isExpanded && (
+              <TopicNotes topicId={topic.id} />
+            )}
+
+            {/* Nested topics */}
             {isExpanded && hasChildren && (
               <div className="ml-5 border-l border-[#252d39] pl-3">
                 <TopicTree

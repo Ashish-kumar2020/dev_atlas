@@ -35,7 +35,7 @@ const Notes = () => {
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
         {/* Search */}
 
         <div className="relative w-full max-w-xs">
@@ -51,7 +51,7 @@ const Notes = () => {
               w-full
               rounded-md
               border
-              border-white/[0.08]
+              border-white/8
               bg-[#0D151F]
               pl-9
               pr-3
@@ -72,7 +72,7 @@ const Notes = () => {
           <button
             className="
               rounded-md
-              bg-white/[0.06]
+              bg-white/6
               px-3
               py-1.5
               text-[13px]
@@ -115,7 +115,7 @@ const Notes = () => {
 
 
 
-      <ul className="divide-y divide-white/[0.08] rounded-md border border-white/[0.08] bg-[#0D151F] px-3">
+      <ul className="divide-y divide-white/8 rounded-md border border-white/8 bg-[#0D151F] px-3">
         {/* Note 1 */}
 
         <li>
@@ -128,7 +128,7 @@ const Notes = () => {
               px-3
               py-4
               transition-colors
-              hover:bg-white/[0.03]
+              hover:bg-white/3
             "
           >
             <div className="flex items-start justify-between gap-6">
@@ -179,7 +179,7 @@ const Notes = () => {
               px-3
               py-4
               transition-colors
-              hover:bg-white/[0.03]
+              hover:bg-white/3
             "
           >
             <div className="flex items-start justify-between gap-6">
@@ -225,7 +225,7 @@ const Notes = () => {
               px-3
               py-4
               transition-colors
-              hover:bg-white/[0.03]
+              hover:bg-white/3
             "
           >
             <div className="flex items-start justify-between gap-6">
@@ -276,7 +276,7 @@ const Notes = () => {
               px-3
               py-4
               transition-colors
-              hover:bg-white/[0.03]
+              hover:bg-white/3
             "
           >
             <div className="flex items-start justify-between gap-6">
@@ -322,7 +322,7 @@ const Notes = () => {
               px-3
               py-4
               transition-colors
-              hover:bg-white/[0.03]
+              hover:bg-white/3
             "
           >
             <div className="flex items-start justify-between gap-6">

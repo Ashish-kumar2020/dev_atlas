@@ -31,5 +31,10 @@ export const GENERIC_MESSAGE = {
 
     // --------------------------------- TOPIC
     TOPIC_ADDED_SUCCESS : "Topic Added Successfully",
-    TOPIC_ADDED_FAILED : "Topic Failed to Update"
+    TOPIC_ADDED_FAILED : "Topic Failed to Update",
+
+
+    // ----------------------------- NOTES
+    NOTES_ADDED_SUCCESS : "Note added successfully",
+    NOTES_ADDED_FAILED : "Note Failed to Update"
 } as const;

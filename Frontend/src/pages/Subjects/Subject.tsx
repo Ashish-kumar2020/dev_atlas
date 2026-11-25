@@ -10,8 +10,6 @@ import SubjectList from "./SubjectList";
 export function Subject() {
   const { data, isPending, isError, error, refetch } = useSubjects();
 
-  console.log(data?.subjectsData);
-
   if (isPending) {
     return <p>Loading Subjects....</p>;
   }

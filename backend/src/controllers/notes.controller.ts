@@ -10,6 +10,7 @@ import {
 export const createNoteController = async (req: Request, res: Response) => {
   try {
     const { title, description, topic_id } = req.body;
+    // const user_id = req.userId;
     if (!title || !description || !topic_id) {
       return res.status(400).json({
         message: "All Fields are mandatory",
@@ -92,7 +93,10 @@ export const deleteNoteController = async (req: Request, res: Response) => {
 };
 
 // ---------------------- FETCH ALL NOTES --------------------------------
-export const fetchAllNotesController = async (req: Request, res: Response) => {
+export const fetchAllNotesController = async (
+  req: Request,
+  res: Response,
+) => {
   try {
     const userId = req.userId;
 
@@ -102,20 +106,17 @@ export const fetchAllNotesController = async (req: Request, res: Response) => {
       });
     }
 
-    const allNotesData = await fetchAllNotesService(userId);
-
-    if (allNotesData.length === 0) {
-      return res.status(200).json({
-        message: "No Notes found",
-      });
-    }
+    const notesData = await fetchAllNotesService(userId);
 
     return res.status(200).json({
-      message: "Notes Fetched Successfully",
-      allNotesData,
+      message: notesData.length
+        ? "Notes fetched successfully"
+        : "No notes found",
+      notesData,
     });
   } catch (error) {
-    console.log(error);
+    console.error("FETCH NOTES ERROR:", error);
+
     return res.status(500).json({
       message: "Internal Server Error",
     });

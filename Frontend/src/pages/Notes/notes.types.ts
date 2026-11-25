@@ -5,32 +5,36 @@ export type ADD_NOTES_PAYLOAD = {
 };
 
 export type NOTES = {
+  notes_id: string;
   title: string;
   description?: string | null;
   topic_id: string;
+  topic_name?: string;
+  subject_id?: string;
+  subject_name?: string;
 };
 
 export type NOTES_CREATE_RESPONSE = {
   message: string;
-  subjectCreation: NOTES;
+  notesCreation: NOTES;
 };
 
 export type NOTES_LIST_RESPONSE = {
   message: string;
-  subjectsData: NOTES[];
+  notesData: NOTES[];
 };
 
 export type NOTES_DELETE_RESPONSE = {
   message: string;
-  deletedSubjects: NOTES;
+  deletedNotes: NOTES;
 };
 
 export type NOTES_UPDATE_RESPONSE = {
   message: string;
-  updatedSubjects: NOTES;
+  updatedNotes: NOTES;
 };
 
 export type EDIT_NOTES_PAYLOAD = {
-  subject_id: string;
+  notes_id: string;
   payload: ADD_NOTES_PAYLOAD;
 };
