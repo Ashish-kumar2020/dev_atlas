@@ -1,7 +1,7 @@
 name: second-workflow
 on: push
 jobs: 
-  hello jobs:
+  hello-jobs:
     runs-on: ubuntu-latest
     steps:
       - name: "welcome"
