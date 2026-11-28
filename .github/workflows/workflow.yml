@@ -1,11 +1,14 @@
-name: workflow
-on: workflow_dispatch
-jobs:
+name: "workflow"
+on: push
+jobs: 
   first-job:
     runs-on: ubuntu-latest
     steps:
-      - name: Hello Git Actions
-        run: echo "first run"
-      - name: By Github Action
-        run : echo "by github"
-      
+      - name: checkout
+          uses: actions/checkout@v4
+          with:
+          node-version: 24
+      - name: install dependency
+        run: npm ci
+      - name: male react build
+        run: npm run build
