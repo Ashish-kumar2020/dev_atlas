@@ -5,10 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-          uses: actions/checkout@v4
-          with:
+        uses: actions/checkout@v4
+
+
+      - name: setup node
+        uses: actions/setup-node@v4
+        with: 
           node-version: 24
+
       - name: install dependency
         run: npm ci
+        
       - name: male react build
         run: npm run build
