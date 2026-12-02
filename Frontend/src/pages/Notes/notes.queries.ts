@@ -1,3 +1,4 @@
+
 import {
   useMutation,
   useQuery,
@@ -34,26 +35,10 @@ export const useAddNotes = () => {
     mutationFn: (payload: ADD_NOTES_PAYLOAD) =>
       notesPostAPI(payload),
 
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
+    onSuccess: () =>
+      queryClient.invalidateQueries({
         queryKey: notesKeys.all,
-      });
-    },
-  });
-};
-
-export const useDeleteNotes = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (notes_id: string) =>
-      deleteNotesAPI(notes_id),
-
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: notesKeys.all,
-      });
-    },
+      }),
   });
 };
 
@@ -64,10 +49,23 @@ export const useEditNotes = () => {
     mutationFn: ({ notes_id, payload }: EDIT_NOTES_PAYLOAD) =>
       editNotesAPI(notes_id, payload),
 
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
+    onSuccess: () =>
+      queryClient.invalidateQueries({
         queryKey: notesKeys.all,
-      });
-    },
+      }),
+  });
+};
+
+export const useDeleteNotes = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (notes_id: string) =>
+      deleteNotesAPI(notes_id),
+
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: notesKeys.all,
+      }),
   });
 };

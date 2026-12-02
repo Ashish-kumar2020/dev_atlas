@@ -34,6 +34,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.3.0",
     "date-fns": "^4.4.0",
+    "dompurify": "^3.5.1",
     "dotenv": "^18.0.7",
     "lucide-react": "^1.46.0",
     "next-themes": "^0.4.6",
@@ -51,6 +52,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tanstack/react-query-devtools": "^5.104.5",
+    "@types/dompurify": "^3.0.5",
     "@types/node": "^24.13.4",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

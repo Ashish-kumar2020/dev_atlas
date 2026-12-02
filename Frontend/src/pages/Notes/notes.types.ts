@@ -1,3 +1,4 @@
+
 export type ADD_NOTES_PAYLOAD = {
   title: string;
   description?: string;
@@ -16,7 +17,7 @@ export type NOTES = {
 
 export type NOTES_CREATE_RESPONSE = {
   message: string;
-  notesCreation: NOTES;
+  notesData: NOTES;
 };
 
 export type NOTES_LIST_RESPONSE = {

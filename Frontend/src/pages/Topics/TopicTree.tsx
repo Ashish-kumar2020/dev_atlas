@@ -1,23 +1,16 @@
-
 import { useState } from "react";
 
-import {
-  ChevronDown,
-  ChevronRight,
-  FileText,
-  Folder,
-  Plus,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, Folder, Plus } from "lucide-react";
 
 import type { TOPIC } from "./topic.types";
+import type { NOTES } from "../Notes/notes.types";
 
 import AddTopic from "./AddTopic";
-import TopicNotes from "./TopicNotes";
 
-import {
-  Dialog,
-  DialogTrigger,
-} from "../../../@/components/ui/dialog";
+import NoteWorkspace from "../Notes/NoteWorkspace";
+
+import { Dialog, DialogTrigger } from "../../../@/components/ui/dialog";
+import TopicNotes from "./TopicNotes";
 
 type TopicTreeProps = {
   topics: TOPIC[];
@@ -25,11 +18,19 @@ type TopicTreeProps = {
   parentTopicId?: string | null;
 };
 
-const TopicTree = ({
+type TopicTreeBranchProps = {
+  topics: TOPIC[];
+  subjectId: string;
+  parentTopicId?: string | null;
+  onOpenNote: (note: NOTES) => void;
+};
+
+const TopicTreeBranch = ({
   topics,
   subjectId,
   parentTopicId = null,
-}: TopicTreeProps) => {
+  onOpenNote,
+}: TopicTreeBranchProps) => {
   const [collapsedTopics, setCollapsedTopics] = useState<string[]>([]);
 
   const currentTopics = topics.filter(
@@ -38,9 +39,7 @@ const TopicTree = ({
 
   const toggleTopic = (id: string) => {
     setCollapsedTopics((prev) =>
-      prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id],
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -96,20 +95,6 @@ const TopicTree = ({
                     render={
                       <button
                         type="button"
-                        title="Add note"
-                        className="rounded-md p-1.5 text-slate-500 hover:bg-blue-500/10 hover:text-blue-400"
-                      >
-                        <FileText className="size-3.5" />
-                      </button>
-                    }
-                  />
-                </Dialog>
-
-                <Dialog>
-                  <DialogTrigger
-                    render={
-                      <button
-                        type="button"
                         title="Add subtopic"
                         className="rounded-md p-1.5 text-slate-500 hover:bg-blue-500/10 hover:text-blue-400"
                       >
@@ -118,26 +103,24 @@ const TopicTree = ({
                     }
                   />
 
-                  <AddTopic
-                    subjectId={subjectId}
-                    parentTopicId={topic.id}
-                  />
+                  <AddTopic subjectId={subjectId} parentTopicId={topic.id} />
                 </Dialog>
               </div>
             </div>
 
-            {/* Notes directly below the topic */}
+            {/* Notes underneath the topic */}
             {isExpanded && (
-              <TopicNotes topicId={topic.id} />
+              <TopicNotes topicId={topic.id} onOpenNote={onOpenNote} />
             )}
 
             {/* Nested topics */}
             {isExpanded && hasChildren && (
               <div className="ml-5 border-l border-[#252d39] pl-3">
-                <TopicTree
+                <TopicTreeBranch
                   topics={topics}
                   subjectId={subjectId}
                   parentTopicId={topic.id}
+                  onOpenNote={onOpenNote}
                 />
               </div>
             )}
@@ -145,6 +128,36 @@ const TopicTree = ({
         );
       })}
     </div>
+  );
+};
+
+const TopicTree = ({ topics, subjectId }: TopicTreeProps) => {
+  const [selectedNote, setSelectedNote] = useState<NOTES | null>(null);
+
+  const handleOpenNote = (note: NOTES) => {
+    setSelectedNote(note);
+  };
+
+  const handleBackToTopics = () => {
+    setSelectedNote(null);
+  };
+
+  if (selectedNote) {
+    return (
+      <NoteWorkspace
+        key={selectedNote.notes_id}
+        note={selectedNote}
+        onBack={handleBackToTopics}
+      />
+    );
+  }
+
+  return (
+    <TopicTreeBranch
+      topics={topics}
+      subjectId={subjectId}
+      onOpenNote={handleOpenNote}
+    />
   );
 };
 

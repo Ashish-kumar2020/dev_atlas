@@ -1,22 +1,27 @@
 
-import { FileText, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
+import { Button } from "../../../@/components/ui/button";
 import {
   Dialog,
   DialogTrigger,
 } from "../../../@/components/ui/dialog";
-
-import { Button } from "../../../@/components/ui/button";
-
-
+import type { NOTES } from "../Notes/notes.types";
 import { useNotes } from "../Notes/notes.queries";
 import NotesInput from "../Notes/NotesInput";
+import NoteCard from "../Notes/NoteCard";
+
+
 
 type TopicNotesProps = {
   topicId: string;
+  onOpenNote: (note: NOTES) => void;
 };
 
-const TopicNotes = ({ topicId }: TopicNotesProps) => {
+const TopicNotes = ({
+  topicId,
+  onOpenNote,
+}: TopicNotesProps) => {
   const { data, isLoading, isError } = useNotes();
 
   const topicNotes =
@@ -25,47 +30,31 @@ const TopicNotes = ({ topicId }: TopicNotesProps) => {
     ) ?? [];
 
   return (
-    <div className="ml-9 mt-2 space-y-2 border-l border-[#252d39] pl-4">
+    <div className="ml-9 mt-1 space-y-1 border-l border-zinc-800 pl-4">
       {isLoading && (
-        <p className="text-xs text-slate-500">
+        <p className="px-3 py-2 text-xs text-zinc-500">
           Loading notes...
         </p>
       )}
 
       {isError && (
-        <p className="text-xs text-red-400">
+        <p className="px-3 py-2 text-xs text-red-400">
           Failed to load notes.
         </p>
       )}
 
       {!isLoading && !isError && topicNotes.length === 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="px-3 py-2 text-xs text-zinc-500">
           No notes added yet.
         </p>
       )}
 
       {topicNotes.map((note) => (
-        <div
+        <NoteCard
           key={note.notes_id}
-          className="group rounded-md px-3 py-2 hover:bg-[#111c2b]"
-        >
-          <div className="flex items-center gap-2">
-            <FileText className="size-3.5 shrink-0 text-blue-400" />
-
-            <h4 className="text-sm font-medium text-slate-300">
-              {note.title}
-            </h4>
-          </div>
-
-          {note.description && (
-            <div
-              className="ml-5 mt-1 text-xs text-slate-500 [&_p]:mb-1 [&_p:last-child]:mb-0"
-              dangerouslySetInnerHTML={{
-                __html: note.description,
-              }}
-            />
-          )}
-        </div>
+          note={note}
+          onClick={onOpenNote}
+        />
       ))}
 
       <Dialog>
@@ -74,9 +63,9 @@ const TopicNotes = ({ topicId }: TopicNotesProps) => {
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs text-slate-500 hover:text-blue-400"
+              className="h-8 px-3 text-xs text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200"
             >
-              <Plus className="mr-1 size-3.5" />
+              <Plus className="mr-1.5 size-3.5" />
               Add Note
             </Button>
           }
