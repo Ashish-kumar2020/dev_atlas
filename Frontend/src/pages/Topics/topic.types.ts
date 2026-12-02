@@ -7,10 +7,10 @@ export type ADD_TOPIC_PAYLOAD = {
 
 export type TOPIC = {
   id: string;
+  topic_name: string;
+  description?: string | null;
   subject_id: string;
   parent_topic_id: string | null;
-  topic_name: string;
-  description: string | null;
 };
 
 export type TOPIC_CREATE_RESPONSE = {

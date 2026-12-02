@@ -1,16 +1,26 @@
-import { useState } from "react";
 
-import { ChevronDown, ChevronRight, Folder, Plus } from "lucide-react";
+import { useState } from "react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Folder,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
 
 import type { TOPIC } from "./topic.types";
 import type { NOTES } from "../Notes/notes.types";
 
 import AddTopic from "./AddTopic";
-
+import EditTopic from "./EditTopic";
 import NoteWorkspace from "../Notes/NoteWorkspace";
+import TopicNotes from "./TopicNotes";
 
 import { Dialog, DialogTrigger } from "../../../@/components/ui/dialog";
-import TopicNotes from "./TopicNotes";
+
+import { useDeleteTopic } from "./topic.queries";
+import { handleApiError } from "@/api/handleApiError";
 
 type TopicTreeProps = {
   topics: TOPIC[];
@@ -32,6 +42,9 @@ const TopicTreeBranch = ({
   onOpenNote,
 }: TopicTreeBranchProps) => {
   const [collapsedTopics, setCollapsedTopics] = useState<string[]>([]);
+  const [deletingTopicId, setDeletingTopicId] = useState<string | null>(null);
+
+  const deleteTopic = useDeleteTopic();
 
   const currentTopics = topics.filter(
     (topic) => topic.parent_topic_id === parentTopicId,
@@ -39,8 +52,32 @@ const TopicTreeBranch = ({
 
   const toggleTopic = (id: string) => {
     setCollapsedTopics((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id],
     );
+  };
+
+  const handleDeleteTopic = async (topicId: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this topic? Its subtopics and associated notes may also be affected.",
+    );
+
+    if (!confirmed) return;
+
+    setDeletingTopicId(topicId);
+
+    try {
+      await deleteTopic.mutateAsync(topicId);
+
+      toast.success("Topic deleted successfully");
+    } catch (error: unknown) {
+      toast.error(
+        handleApiError(error, "Failed to delete topic"),
+      );
+    } finally {
+      setDeletingTopicId(null);
+    }
   };
 
   if (currentTopics.length === 0) return null;
@@ -53,6 +90,8 @@ const TopicTreeBranch = ({
         const hasChildren = topics.some(
           (item) => item.parent_topic_id === topic.id,
         );
+
+        const isDeleting = deletingTopicId === topic.id;
 
         return (
           <div key={topic.id}>
@@ -90,6 +129,21 @@ const TopicTreeBranch = ({
 
               {/* Topic actions */}
               <div className="flex items-center gap-1">
+                {/* Edit Topic */}
+                <EditTopic topic={topic} />
+
+                {/* Delete Topic */}
+                <button
+                  type="button"
+                  title="Delete topic"
+                  disabled={isDeleting}
+                  onClick={() => handleDeleteTopic(topic.id)}
+                  className="rounded-md p-1.5 text-slate-500 hover:bg-red-500/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+
+                {/* Add Subtopic */}
                 <Dialog>
                   <DialogTrigger
                     render={
@@ -103,14 +157,20 @@ const TopicTreeBranch = ({
                     }
                   />
 
-                  <AddTopic subjectId={subjectId} parentTopicId={topic.id} />
+                  <AddTopic
+                    subjectId={subjectId}
+                    parentTopicId={topic.id}
+                  />
                 </Dialog>
               </div>
             </div>
 
             {/* Notes underneath the topic */}
             {isExpanded && (
-              <TopicNotes topicId={topic.id} onOpenNote={onOpenNote} />
+              <TopicNotes
+                topicId={topic.id}
+                onOpenNote={onOpenNote}
+              />
             )}
 
             {/* Nested topics */}
@@ -131,7 +191,10 @@ const TopicTreeBranch = ({
   );
 };
 
-const TopicTree = ({ topics, subjectId }: TopicTreeProps) => {
+const TopicTree = ({
+  topics,
+  subjectId,
+}: TopicTreeProps) => {
   const [selectedNote, setSelectedNote] = useState<NOTES | null>(null);
 
   const handleOpenNote = (note: NOTES) => {
@@ -156,6 +219,7 @@ const TopicTree = ({ topics, subjectId }: TopicTreeProps) => {
     <TopicTreeBranch
       topics={topics}
       subjectId={subjectId}
+      parentTopicId={null}
       onOpenNote={handleOpenNote}
     />
   );
