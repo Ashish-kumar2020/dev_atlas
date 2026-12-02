@@ -15,7 +15,10 @@ import type { TOPIC } from "../Topics/topic.types";
 import { Dialog, DialogTrigger } from "../../../@/components/ui/dialog";
 import AddTopic from "../Topics/AddTopic";
 import TopicTree from "../Topics/TopicTree";
+
 import { useTopics } from "../Topics/topic.queries";
+import { useDeleteSubject } from "./subject.queries";
+import EditSubject from "./EditSubject";
 
 type SubjectListProps = {
   subjects: SubjectEntries[];
@@ -24,14 +27,10 @@ type SubjectListProps = {
 const SubjectList = ({ subjects }: SubjectListProps) => {
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
 
-
-  
-
   const { data, isPending, isError, error } = useTopics();
+  const deleteSubject = useDeleteSubject();
 
-
-
-const allTopics: TOPIC[] = data?.allTopics ?? [];
+  const allTopics: TOPIC[] = data?.allTopics ?? [];
 
   const toggleSubject = (id: string) => {
     setExpandedSubjects((prev) =>
@@ -39,6 +38,29 @@ const allTopics: TOPIC[] = data?.allTopics ?? [];
         ? prev.filter((item) => item !== id)
         : [...prev, id],
     );
+  };
+
+  const handleDeleteSubject = async (subjectId: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this subject? This action cannot be undone.",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteSubject.mutateAsync(subjectId);
+
+      setExpandedSubjects((prev) =>
+        prev.filter((id) => id !== subjectId),
+      );
+    } catch (error) {
+      console.error("Failed to delete subject:", error);
+      window.alert(
+        error instanceof Error
+          ? error.message
+          : "Failed to delete subject",
+      );
+    }
   };
 
   return (
@@ -83,7 +105,22 @@ const allTopics: TOPIC[] = data?.allTopics ?? [];
                 />
               </button>
 
+              {/* Subject Actions */}
               <div className="flex items-center gap-1">
+                {/* Edit Subject */}
+                <EditSubject subject={subject} />
+
+                {/* Delete Subject */}
+                <button
+                  type="button"
+                  title="Delete subject"
+                  disabled={deleteSubject.isPending}
+                  onClick={() => handleDeleteSubject(subject.id)}
+                  className="rounded-md p-2 text-slate-500 hover:bg-red-500/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+
                 {/* Add Root Topic */}
                 <Dialog>
                   <DialogTrigger
@@ -103,14 +140,6 @@ const allTopics: TOPIC[] = data?.allTopics ?? [];
                     parentTopicId={null}
                   />
                 </Dialog>
-
-                <button
-                  type="button"
-                  title="Delete subject"
-                  className="rounded-md p-2 text-slate-500 hover:bg-red-500/10 hover:text-red-400"
-                >
-                  <Trash2 className="size-4" />
-                </button>
               </div>
             </div>
 
