@@ -1,31 +1,75 @@
-import pool from "../config/db.js"
+
+import pool from "../config/db.js";
+
+import {
+  findOrCreateBookmarkCategoryService,
+} from "./bookmark_category.service.js";
+
+export const createBookmarkService = async (
+  user_id: string,
+  title: string,
+  bookmark_link: string,
+  category_name: string,
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    const category = await findOrCreateBookmarkCategoryService(
+      client,
+      user_id,
+      category_name,
+    );
+    const result = await client.query(
+      `INSERT INTO BOOKMARK
+        (user_id, title, bookmark_link, category_id)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [user_id, title, bookmark_link, category.id],
+    );
+
+    await client.query("COMMIT");
+
+    return {
+      ...result.rows[0],
+      category_name: category.category_name,
+    };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+export const fetchUserBookmarkService = async (user_id: string) => {
+  const result = await pool.query(
+    `SELECT
+       b.*,
+       bc.category_name
+     FROM BOOKMARK b
+     LEFT JOIN BOOKMARK_CATEGORY bc
+       ON bc.id = b.category_id
+     WHERE b.user_id = $1
+     ORDER BY b.id DESC`,
+    [user_id],
+  );
+
+  return result.rows;
+};
 
 
+export const deleteBookmarkService = async (
+  user_id: string,
+  bookmark_id: string,
+) => {
+  const result = await pool.query(
+    `DELETE FROM BOOKMARK
+     WHERE id = $1 AND user_id = $2
+     RETURNING *`,
+    [bookmark_id, user_id],
+  );
 
-export const createBookmarkService = async (user_id: string, title: string,bookmark_link: string, category_id?: string) => {
-    const result = await pool.query(`
-        INSERT INTO BOOKMARK (user_id, title, bookmark_link,category_id) VALUES ($1, $2, $3, $4) RETURNING *    
-    `,[user_id, title,bookmark_link, category_id]);
-    return result.rows[0];
-}
+  return result.rows[0];
+};
 
-export const fetchUserBookmarkService = async(user_id: string) => {
-    const result = await pool.query(`
-        SELECT * FROM BOOKMARK WHERE user_id = $1    
-    `,[user_id]);
-    return result.rows;
-}
-
-export const updateBookmarkService = async(id: string,user_id: string, title?: string, bookmark_link?: string,category_id?: string) => {
-    const result = await pool.query(`
-        UPDATE BOOKMARK SET TITLE = COALESCE($1, title), BOOKMARK_LINK = COALESCE($2,bookmark_link), CATEGORY_ID = COALESCE($3, category_id) WHERE ID = $4 AND USER_ID = $5 RETURNING *
-    `,[title, bookmark_link, category_id ?? null, id, user_id]);
-    return result.rows[0]
-}
-
-export const deleteBookmarkService = async(id: string,user_id: string) => {
-    const result = await pool.query(`
-        DELETE FROM BOOKMARK WHERE ID = $1 AND USER_ID = $2 RETURNING *    
-    `,[id,user_id]);
-    return result.rows[0];
-}

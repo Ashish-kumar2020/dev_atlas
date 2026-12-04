@@ -1,132 +1,121 @@
 
-import type {Request, Response} from "express";
-import { createBookmarkService, deleteBookmarkService, fetchUserBookmarkService, updateBookmarkService } from "../services/bookmarks.service.js";
+import type { Request, Response } from "express";
+import { createBookmarkService, deleteBookmarkService, fetchUserBookmarkService } from "../services/bookmarks.service.js";
 
+// import {
+//   createBookmarkService,
+//   fetchUserBookmarkService,
+// } from "../services/bookmark.service.js";
 
-// --------------------------- CREATE BOOKMARK CONTROLLER ----------------------
-export const createBookmarkController = async(req:Request, res:Response) =>{
-    try {
+export const createBookmarkController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const { title, bookmark_link, category_name } = req.body;
+    const user_id = req.userId;
 
-        const { title, bookmark_link, category_id} = req.body;
-        const user_id = req.userId;
-        if(!user_id || !title || !bookmark_link){
-            return res.status(400).json({
-                message: "All Fields are Required"
-            });
-        }
-
-        const bookmarksData = await createBookmarkService(user_id, title, bookmark_link, category_id);
-        if(!bookmarksData){
-            return res.status(400).json({
-                message: "Error while adding the link"
-            });
-        }
-        return res.status(201).json({
-            message: "Bookamrk Added Successfully",
-            bookmarksData
-        })
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            message: "Internal Server Error"
-        })
+    if (
+      !user_id ||
+      !title?.trim() ||
+      !bookmark_link?.trim() ||
+      !category_name?.trim()
+    ) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
     }
-}
 
-// ------------------------- FETCH USERS SPECIFIC BOOKMARKS ----------------------------
-export const fetchUserBookmarkController = async (req:Request, res: Response) => {
+    const bookmarksData = await createBookmarkService(
+      user_id,
+      title.trim(),
+      bookmark_link.trim(),
+      category_name.trim(),
+    );
 
-    try {
-        //  const {user_id} = req.params;
-         const user_id = req.userId;
-        if(typeof user_id !== "string"){
-            return res.status(400).json({
-                message: "User id is required"
-            });
-        }
+    return res.status(201).json({
+      message: "Bookmark Added Successfully",
+      bookmarksData,
+    });
+  } catch (error) {
+    console.error("Create bookmark error:", error);
 
-        const userBookmarkData = await fetchUserBookmarkService(user_id); 
-        if(userBookmarkData.length === 0){
-            return res.status(400).json({
-                message: "No bookmarks found for this user"
-            });
-        }   
-        return res.status(200).json({
-            message: "Bookmark fetched successfully",
-            userBookmarkData
-        })
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            message: "Internal Server Error"
-        })
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+};
+
+export const fetchUserBookmarkController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const user_id = req.userId;
+
+    if (!user_id) {
+      return res.status(401).json({
+        message: "Unauthorized",
+      });
     }
-   
-}
 
-// ------------------------- UPDATE BOOKMARK CONTROLLER ----------------------------
-export const updateUserBookmarkController = async(req: Request, res: Response) => {
-    try {
-        const {bookmark_id} = req.params;
-        if(typeof bookmark_id !== "string"){
-            return res.status(400).json({
-                message: "Bookmark Id is required"
-            })
-        }
-        const {user_id, title, bookmark_link,category_id} = req.body;
-        if(!user_id){
-            return res.status(400).json({
-                message: "User Id is Required"
-            });
-        }
-        const updatedBookmarkData = await updateBookmarkService(bookmark_id,user_id,title,bookmark_link,category_id);
-        if(!updatedBookmarkData){
-            return res.status(400).json({
-                message: "Bookmark not found"
-            });
-        }
-        return res.status(200).json({
-            message: "Bookmark update successfully",
-            updatedBookmarkData
-        })
-    } catch (error) {
-        console.log(error);
-        res.status(500).json({
-            message: "Internal Server Error"
-        });
+    const userBookmarkData = await fetchUserBookmarkService(user_id);
+
+    return res.status(200).json({
+      message: "Bookmark fetched successfully",
+      userBookmarkData,
+    });
+  } catch (error) {
+    console.error("Fetch bookmark error:", error);
+
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+};
+
+
+
+export const deleteBookmarkController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const bookmark_id = req.params.bookmark_id;
+    const user_id = req.userId;
+
+    if (!user_id) {
+      return res.status(401).json({
+        message: "Unauthorized",
+      });
     }
-}
 
-// -------------------------- DELETE BOOKMARK CONTROLLER -------------------------
-export const deleteBookmarkController = async (req:Request, res: Response) => {
-    try {
-        const {bookmark_id} = req.params;
-        if(typeof bookmark_id !== "string"){
-            return res.status(400).json({
-                message: "Bookmark Id is required"
-            })
-        }
-        const user_id = req.userId;
-        if(!user_id ){
-            return res.status(400).json({
-                message: "User id is required"
-            });
-        }
-
-        const userBookmarkData = await deleteBookmarkService(bookmark_id,user_id);
-        if(!userBookmarkData){
-            return res.status(404).json({
-                message: "No Data Found"
-            });
-        }
-        return res.status(200).json({
-            message: "Bookmark deleted Successfully",
-            userBookmarkData
-        });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            message: "Internal Server Error"
-        })
+    if (typeof bookmark_id !== "string") {
+      return res.status(400).json({
+        message: "Valid bookmark ID is required",
+      });
     }
-}
+
+    const deletedBookmarkData = await deleteBookmarkService(
+      user_id,
+      bookmark_id,
+    );
+
+    if (!deletedBookmarkData) {
+      return res.status(404).json({
+        message: "Bookmark not found",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Bookmark deleted successfully",
+      deletedBookmarkData,
+    });
+  } catch (error) {
+    console.error("Delete bookmark error:", error);
+
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+};

@@ -1,31 +1,42 @@
+
 import apiClient from "@/api/apiClient";
-import type { BookMarkStates } from "./bookmark.types";
 
-export const bookmarkPostAPI = async (payload: BookMarkStates) => {
-  const token = localStorage.getItem("token");
-  const result = await apiClient.post<BookMarkStates>("/bookmark", payload, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  return result.data;
-};
+import type {
+  BookMarkStates,
+  BookmarkResponse,
+} from "./bookmark.types";
 
-export const bookmarkGetAPI = async () => {
+const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
+
   if (!token) {
     throw new Error("Authentication token not found");
   }
-  const result = await apiClient.get("/bookmark", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+};
+
+export const bookmarkGetAPI = async (): Promise<BookmarkResponse> => {
+  const result = await apiClient.get<BookmarkResponse>("/bookmark", {
+    headers: getAuthHeaders(),
   });
+
+  return result.data;
+};
+
+export const bookmarkPostAPI = async (payload: BookMarkStates) => {
+  const result = await apiClient.post("/bookmark", payload, {
+    headers: getAuthHeaders(),
+  });
+
   return result.data;
 };
 
 export const deleteBookmarkAPI = async (bookmark_id: string) => {
   const token = localStorage.getItem("token");
+
   if (!token) {
     throw new Error("Authentication token not found");
   }
@@ -34,5 +45,6 @@ export const deleteBookmarkAPI = async (bookmark_id: string) => {
       Authorization: `Bearer ${token}`,
     },
   });
+
   return result.data;
 };

@@ -1,22 +1,19 @@
+
+export type BookmarkEntries = {
+  id: string;
+  title: string;
+  bookmark_link: string;
+  category_id: string;
+  category_name: string;
+};
+
 export type BookMarkStates = {
   title: string;
   bookmark_link: string;
+  category_name: string;
 };
 
-export type BookmarkEntries = {
-  bookmark_link: string;
-  category_id?: string | null;
-  id: string;
-  title: string;
-  user_id: string;
-};
-
-export type FetchBookmarksResponse = {
+export type BookmarkResponse = {
   message: string;
   userBookmarkData: BookmarkEntries[];
-};
-
-export type BookmarkApiResponse = {
-  message: string;
-  bookmarkData: BookmarkEntries;
 };
